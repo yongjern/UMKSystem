@@ -1,0 +1,4 @@
+[functions.countdown-push]
+entrypoint = "./functions/countdown-push/index.js"
+# The function verifies a dedicated Vault secret before using the service role.
+verify_jwt = false

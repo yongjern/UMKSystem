@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-Hant">
+    <html lang="zh-Hant" data-scroll-behavior="smooth">
       <body className={`${archivo.variable} ${display.variable} ${plexMono.variable} ${newsreader.variable}`}>
         <Providers>{children}</Providers>
       </body>

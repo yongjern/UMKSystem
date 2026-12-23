@@ -126,7 +126,7 @@ export function Planner() {
   return (
     <main className="planner-shell">
       <header className="planner-header">
-        <Link href="/" className="back-link"><ArrowLeft size={17} /> DASHBOARD</Link>
+        <Link href="/dashboard" className="back-link"><ArrowLeft size={17} /> DASHBOARD</Link>
         <div><span className="eyebrow">PLANNER</span><h1>MAKE YOUR PLAN, DO YOUR PLAN.</h1></div>
         <div className="planner-account"><span className="planner-count">{activeItems.length.toString().padStart(2, "0")} ACTIVE</span><AccountButton /></div>
       </header>

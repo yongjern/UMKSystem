@@ -5,7 +5,7 @@ import { AuthPanel } from "@/components/auth-panel";
 export default function LoginPage() {
   return (
     <main className="login-shell">
-      <Link href="/" className="back-link login-back"><ArrowLeft size={17} /> DASHBOARD</Link>
+      <Link href="/dashboard" className="back-link login-back"><ArrowLeft size={17} /> DASHBOARD</Link>
       <section className="login-card" aria-labelledby="login-title">
         <div className="login-intro">
           <span className="login-icon"><LockKeyhole size={25} /></span>

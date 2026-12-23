@@ -61,7 +61,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-開啟 `http://localhost:3000`。先完成下方 Supabase 設定；課程、課表、校車和快速連結會從 Supabase 讀取。個人活動與 Planner 需要以電子郵件登入後才會儲存。
+開啟 `http://localhost:3000` 進入歡迎頁。向右拖曳、點擊滑動條，或聚焦後按 Enter，即可開啟 `/dashboard`。先完成下方 Supabase 設定；課程、課表、校車和快速連結會從 Supabase 讀取。個人活動與 Planner 需要以電子郵件登入後才會儲存。
 
 ## Supabase 設定
 
@@ -115,3 +115,11 @@ API Route 每 10 分鐘重新驗證一次。Calendar 無法連線或憑證缺失
 ## Logo
 
 目前 `public/logo.svg` 是可替換的本地品牌字標。取得官方 `logo-menegak` 後，放入 `public/logo.webp`，並將 Dashboard 中的 Image 路徑由 `/logo.svg` 改為 `/logo.webp` 即可。
+
+## 倒數 Web Push（選用）
+
+1. 完成 Supabase Auth 設定後，在 SQL Editor 執行 [`supabase/countdown.sql`](./supabase/countdown.sql)。每個帳戶可保存 `due` 和 `break` 兩筆提醒（Unix 毫秒）；整組更新，傳送後保留供還原計時器。
+2. 在可信任的本機執行 `npx web-push@3.6.7 generate-vapid-keys`。把公鑰設為 Next.js 的 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`，重新建置。於 Supabase **Edge Functions → Secrets** 設定同一把 `VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`VAPID_SUBJECT`（如 `mailto:admin@example.com`）和獨立的 `COUNTDOWN_CRON_SECRET`（以密碼管理器產生至少 32 隨機位元組，編碼為十六進位）。私鑰、排程密鑰和 service role key 不得放入前端或 Git。
+3. 使用新版 Supabase CLI 在專案根目錄執行 `supabase functions deploy countdown-push --project-ref <project-ref>`。`supabase/config.toml` 指定 JavaScript 入口；此函式以 `x-cron-secret` 驗證 POST 而非使用者 JWT。託管環境自動提供 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`。
+4. 在 Supabase 啟用 Cron（`pg_cron`）及 `pg_net`。於 Vault 新增 `countdown_url`（`https://<project-ref>.supabase.co/functions/v1/countdown-push`）及 `countdown_secret`（與 `COUNTDOWN_CRON_SECRET` 相同），再執行 [`supabase/countdown-cron.sql`](./supabase/countdown-cron.sql)。每分鐘最多處理 40 筆裝置通知；失敗後每隔兩分鐘重試，最多三次，超過到期時間 15 分鐘便不再派送。推播可能延遲或重複，並非精準鬧鐘。
+5. 透過 HTTPS 或 localhost 登入，於 `/countdown` 主動連結裝置並允許通知（iOS 16.4+ 須先加入主畫面）。設定幾分鐘後到期的提醒，關閉分頁後確認收到通知、點擊可回到倒數頁，並檢查 Edge Functions 日誌。僅支援 Google FCM、Mozilla、Apple 及 Windows 通知端點。每台裝置須個別同意；登出不會解除連結，共用裝置請先解除，以免鎖定畫面顯示提醒標題。

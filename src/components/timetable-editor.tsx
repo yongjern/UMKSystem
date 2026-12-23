@@ -87,7 +87,7 @@ export function TimetableEditor() {
   return (
     <main className="editor-shell">
       <header className="planner-header">
-        <Link href="/" className="back-link"><ArrowLeft size={17} /> DASHBOARD</Link>
+        <Link href="/dashboard" className="back-link"><ArrowLeft size={17} /> DASHBOARD</Link>
         <div><span className="eyebrow">PERSONAL TIMETABLE</span><h1>BUILD YOUR WEEK.</h1></div>
         <AccountButton />
       </header>
